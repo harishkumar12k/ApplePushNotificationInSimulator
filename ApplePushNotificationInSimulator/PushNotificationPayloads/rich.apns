@@ -1,0 +1,12 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Your photo is ready",
+      "body": "A Notification Service Extension can add an image attachment before display."
+    },
+    "mutable-content": 1,
+    "sound": "default"
+  },
+  "media-url": "https://example.com/notification-image.jpg"
+}

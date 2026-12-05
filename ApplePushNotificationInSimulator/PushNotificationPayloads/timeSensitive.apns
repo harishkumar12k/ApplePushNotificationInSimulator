@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Time-sensitive reminder",
+      "body": "A time-sensitive notification may be allowed through Focus."
+    },
+    "interruption-level": "time-sensitive",
+    "sound": "default"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "timestamp": 1796475600,
+    "event": "update",
+    "content-state": {
+      "status": "On the way",
+      "progress": 0.65
+    },
+    "attributes-type": "DeliveryAttributes",
+    "attributes": {
+      "orderNumber": "A-1042"
+    },
+    "alert": {
+      "title": "Delivery update",
+      "body": "The courier is nearby."
+    }
+  }
+}

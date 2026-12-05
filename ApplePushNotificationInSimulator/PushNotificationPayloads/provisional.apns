@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Quiet delivery",
+      "body": "This alert is delivered quietly when the app has provisional authorization."
+    },
+    "sound": "default"
+  }
+}

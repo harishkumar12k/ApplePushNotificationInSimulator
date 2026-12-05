@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Community update",
+      "body": "This sample shows the alert payload used by a broadcast message."
+    },
+    "sound": "default"
+  },
+  "topic": "com.example.community"
+}
