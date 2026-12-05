@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "rich",
   "aps": {
     "alert": {
       "title": "Your photo is ready",

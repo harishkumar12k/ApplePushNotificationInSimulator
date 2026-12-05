@@ -17,12 +17,20 @@ xcrun simctl push booted ApplePushNotificationInSimulator/PushNotificationPayloa
 
 The `.apns` format adds a `Simulator Target Bundle` field to the JSON APNs payload. Simulator can inject application remote notifications locally; it does not contact APNs. The app's notification delegate displays eligible alerts while the app is in the foreground, and its notification category demonstrates Open and Save actions.
 
+## Notification counts and appearance
+
+The payload list and each detail page show per-type received counts. Counts persist between launches; use **Clear all** in the list or **Clear [type] count** on a detail page to reset them. A notification identifier is counted once, even if it is first received in the foreground and then opened. Counts can update when the app handles a foreground notification, a silent-push callback, an opened notification, or when it reconciles notifications still present in Notification Center. iOS does not notify a suspended app of every ordinary alert delivery, so background alerts that are dismissed before the app next runs cannot always be counted.
+
+The interface uses the system color scheme and adaptive SwiftUI lists, and the app supports portrait and landscape orientations.
+
+The in-app **Simulate silent handler locally** action runs the silent handler directly and increments its count. It is only a unit/demo path: it does not test the OS waking a suspended app. The app delegate callback requires actual remote delivery; `simctl push` in the tested Simulator runtime doesn't invoke it for the silent-only payload.
+
 ## Examples and platform limits
 
 | Example | What it demonstrates | Local `.apns` delivery |
 | --- | --- | --- |
 | `standard.apns` | Alert, sound, badge, custom data | Supported |
-| `silent.apns` | `content-available` and background callback | Supported; enable the Remote notifications background mode, and note background execution is not guaranteed |
+| `silent.apns` | `content-available` and background callback | `simctl push` accepts the payload but does not invoke the background callback in the tested Simulator runtime. The in-app simulation tests handler/count logic only. Verify real background delivery with APNs on a device. |
 | `rich.apns` | `mutable-content` for a Notification Service Extension | Payload delivery only; rich media needs an extension and media download |
 | `interactive.apns` | Category-based notification actions | Supported; actions are registered by this app |
 | `liveActivity.apns` | Live Activity update event and content state | Requires a Live Activity and its push token |

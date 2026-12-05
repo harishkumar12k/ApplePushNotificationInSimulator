@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "voip",
   "aps": {
     "alert": {
       "title": "Incoming call",

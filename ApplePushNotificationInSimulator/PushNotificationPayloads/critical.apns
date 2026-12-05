@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "critical",
   "aps": {
     "alert": {
       "title": "Critical alert example",
