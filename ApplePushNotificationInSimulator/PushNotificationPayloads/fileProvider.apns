@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "content-available": 1
+  },
+  "fileProvider": {
+    "action": "enumerate",
+    "container": "com.example.documents"
+  }
+}

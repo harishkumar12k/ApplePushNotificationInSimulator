@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Incoming call",
+      "body": "A VoIP push requires PushKit and the APNs voip push type/topic."
+    },
+    "sound": "default"
+  },
+  "callId": "call-1042"
+}

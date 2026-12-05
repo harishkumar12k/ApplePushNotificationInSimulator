@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "You arrived",
+      "body": "Location-triggered notifications are scheduled locally after a region event."
+    },
+    "sound": "default"
+  },
+  "region": "office"
+}

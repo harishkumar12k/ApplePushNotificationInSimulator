@@ -1,0 +1,14 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Critical alert example",
+      "body": "Requires Apple's Critical Alerts entitlement and user authorization."
+    },
+    "sound": {
+      "critical": 1,
+      "name": "default",
+      "volume": 1.0
+    }
+  }
+}

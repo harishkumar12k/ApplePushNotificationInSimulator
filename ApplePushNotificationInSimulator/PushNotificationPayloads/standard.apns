@@ -1,0 +1,13 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "New message",
+      "subtitle": "Alex",
+      "body": "Your simulator just received a standard remote notification."
+    },
+    "sound": "default",
+    "badge": 1
+  },
+  "messageId": "standard-001"
+}

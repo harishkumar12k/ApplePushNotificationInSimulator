@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Reminder",
+      "body": "Open this notification and try the Open or Save action."
+    },
+    "category": "PUSH_ACTIONS",
+    "sound": "default"
+  }
+}

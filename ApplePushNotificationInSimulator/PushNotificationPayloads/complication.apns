@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "content-available": 1
+  },
+  "complication": {
+    "family": "accessoryCircular",
+    "value": "42"
+  }
+}

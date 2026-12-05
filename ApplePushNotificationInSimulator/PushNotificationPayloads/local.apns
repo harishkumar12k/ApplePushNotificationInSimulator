@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "aps": {
+    "alert": {
+      "title": "Local notification example",
+      "body": "Drop testing is remote delivery; use the in-app button to schedule a real local notification."
+    },
+    "sound": "default"
+  }
+}
