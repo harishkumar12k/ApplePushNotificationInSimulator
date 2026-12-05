@@ -1,4 +1,5 @@
 import Combine
+import OSLog
 import UIKit
 import UserNotifications
 
@@ -7,7 +8,12 @@ final class NotificationHandler: NSObject, ObservableObject {
     static let shared = NotificationHandler()
 
     static let actionableCategory = "PUSH_ACTIONS"
+    private let logger = Logger(
+        subsystem: "com.personal.ApplePushNotificationInSimulator",
+        category: "RemoteNotifications"
+    )
     private let notificationCenter = UNUserNotificationCenter.current()
+    private let notificationCounts = NotificationCountStore.shared
 
     @Published private(set) var permissionSummary = "Checking…"
     @Published private(set) var lastEvent: String?
@@ -87,6 +93,7 @@ final class NotificationHandler: NSObject, ObservableObject {
         content.body = "Scheduled on this device — no APNs server required."
         content.sound = .default
         content.categoryIdentifier = Self.actionableCategory
+        content.userInfo["sampleType"] = NotificationSample.local.rawValue
 
         let request = UNNotificationRequest(
             identifier: UUID().uuidString,
@@ -105,6 +112,7 @@ final class NotificationHandler: NSObject, ObservableObject {
         _ userInfo: [AnyHashable: Any],
         completion: (UIBackgroundFetchResult) -> Void
     ) {
+        logger.notice("Received remote notification callback.")
         // Silent pushes carry no alert, and iOS may throttle background delivery.
         let aps = userInfo["aps"] as? [String: Any]
         guard aps?["content-available"] as? Int == 1 else {
@@ -112,8 +120,46 @@ final class NotificationHandler: NSObject, ObservableObject {
             return
         }
 
-        lastEvent = "Silent remote notification received; background work can run here."
+        recordReceivedNotification(from: userInfo, identifier: userInfo["notificationId"] as? String ?? UUID().uuidString)
+        lastEvent = "Silent notification callback handled; background work can run here."
         completion(.newData)
+    }
+
+    func simulateSilentHandlerLocally() {
+        let userInfo: [AnyHashable: Any] = [
+            "aps": ["content-available": 1],
+            "sampleType": NotificationSample.silent.rawValue,
+            "notificationId": UUID().uuidString
+        ]
+        handleSilentRemoteNotification(userInfo) { [weak self] _ in
+            self?.lastEvent = "Silent handler simulated locally; OS background delivery was not tested."
+        }
+    }
+
+    func remoteNotificationRegistrationSucceeded() {
+        logger.notice("Registered with the system for remote notifications.")
+        lastEvent = "Registered for remote notifications."
+    }
+
+    func remoteNotificationRegistrationFailed(_ error: Error) {
+        logger.error("Remote notification registration failed: \(error.localizedDescription, privacy: .public)")
+        lastEvent = "Remote notification registration failed: \(error.localizedDescription)"
+    }
+
+    func refreshDeliveredNotificationCounts() async {
+        let deliveredNotifications = await notificationCenter.deliveredNotifications()
+        for notification in deliveredNotifications {
+            recordReceivedNotification(
+                from: notification.request.content.userInfo,
+                identifier: notification.request.identifier
+            )
+        }
+    }
+
+    private func recordReceivedNotification(from userInfo: [AnyHashable: Any], identifier: String) {
+        let sampleType = userInfo["sampleType"] as? String
+        let sample = sampleType.flatMap(NotificationSample.init(rawValue:)) ?? .standard
+        notificationCounts.recordReceived(sample, notificationID: identifier)
     }
 }
 
@@ -123,6 +169,10 @@ extension NotificationHandler: UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        recordReceivedNotification(
+            from: notification.request.content.userInfo,
+            identifier: notification.request.identifier
+        )
         lastEvent = "Foreground notification received: \(notification.request.content.title)"
         completionHandler([.banner, .list, .sound])
     }
@@ -132,6 +182,10 @@ extension NotificationHandler: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        recordReceivedNotification(
+            from: response.notification.request.content.userInfo,
+            identifier: response.notification.request.identifier
+        )
         lastEvent = "Notification action selected: \(response.actionIdentifier)"
         completionHandler()
     }
@@ -144,7 +198,23 @@ final class NotificationAppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         _ = NotificationHandler.shared
+        Logger(
+            subsystem: "com.personal.ApplePushNotificationInSimulator",
+            category: "RemoteNotifications"
+        ).notice("App delegate launched; requesting remote-notification registration.")
+        application.registerForRemoteNotifications()
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationHandler.shared.remoteNotificationRegistrationSucceeded()
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: Error
+    ) {
+        NotificationHandler.shared.remoteNotificationRegistrationFailed(error)
     }
 
     func application(

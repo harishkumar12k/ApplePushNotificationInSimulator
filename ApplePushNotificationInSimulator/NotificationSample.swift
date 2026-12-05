@@ -4,13 +4,6 @@ enum SimulatorSupport {
     case simulator
     case limited
 
-    var label: String {
-        switch self {
-        case .simulator: "Simulator"
-        case .limited: "Limited"
-        }
-    }
-
     var detail: String {
         switch self {
         case .simulator:
@@ -72,8 +65,10 @@ enum NotificationSample: String, CaseIterable, Identifiable, Hashable {
 
     var simulatorStatus: SimulatorSupport {
         switch self {
-        case .standard, .silent, .interactive, .timeSensitive, .provisional:
+        case .standard, .interactive, .timeSensitive, .provisional:
             .simulator
+        case .silent:
+            .limited
         case .rich, .liveActivity, .broadcast, .critical, .voip, .location, .complication, .fileProvider, .local:
             .limited
         }
@@ -84,7 +79,7 @@ enum NotificationSample: String, CaseIterable, Identifiable, Hashable {
         case .standard:
             "A visible alert with a title, body, sound, and badge. This is the basic remote-notification payload."
         case .silent:
-            "The content-available flag asks iOS to wake an eligible app for background work; it does not display an alert. Background execution is opportunistic."
+            "The content-available flag asks iOS to wake an eligible app without displaying an alert. In this Simulator runtime, simctl push accepts this payload but does not invoke the app's background callback. Use the in-app local simulation to test handler logic; real background delivery must be tested with APNs on a device."
         case .rich:
             "mutable-content lets a Notification Service Extension modify an alert before display. An extension and downloadable media are needed to render an image or other attachment."
         case .interactive:

@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "local",
   "aps": {
     "alert": {
       "title": "Local notification example",

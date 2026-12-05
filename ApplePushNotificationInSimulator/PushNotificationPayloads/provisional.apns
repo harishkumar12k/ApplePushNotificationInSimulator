@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "provisional",
   "aps": {
     "alert": {
       "title": "Quiet delivery",

@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "broadcast",
   "aps": {
     "alert": {
       "title": "Community update",

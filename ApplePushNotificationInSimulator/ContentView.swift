@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var notifications: NotificationHandler
+    @EnvironmentObject private var notificationCounts: NotificationCountStore
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -19,6 +21,9 @@ struct ContentView: View {
                     Button("Schedule a local notification") {
                         Task { await notifications.scheduleLocalNotification() }
                     }
+                    Button("Simulate silent handler locally", systemImage: "moon.zzz") {
+                        notifications.simulateSilentHandlerLocally()
+                    }
                     LabeledContent("Permission", value: notifications.permissionSummary)
                     if let lastEvent = notifications.lastEvent {
                         LabeledContent("Last event", value: lastEvent)
@@ -26,7 +31,7 @@ struct ContentView: View {
                 } header: {
                     Text("Try it in this app")
                 } footer: {
-                    Text("Local notifications are scheduled on this device. Remote payload examples are separate and are delivered by Simulator when you drop their files.")
+                    Text("The silent-handler button tests the app code only; Simulator does not invoke the silent background callback for this payload. Local notifications are scheduled on this device.")
                 }
 
                 Section("Payload examples") {
@@ -47,8 +52,23 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Push Lab")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Clear all", systemImage: "trash", role: .destructive) {
+                        notificationCounts.clearAllCounts()
+                    }
+                    .disabled(!NotificationSample.allCases.contains { notificationCounts.count(for: $0) > 0 })
+                }
+            }
             .task {
                 await notifications.refreshPermissionSummary()
+                await notifications.refreshDeliveredNotificationCounts()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                Task {
+                    await notifications.refreshDeliveredNotificationCounts()
+                }
             }
         }
     }
@@ -59,9 +79,7 @@ struct ContentView: View {
                 HStack {
                     Text(sample.title)
                     Spacer()
-                    Text(sample.simulatorStatus.label)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(sample.simulatorStatus == .simulator ? .green : .secondary)
+                    CountBadge(count: notificationCounts.count(for: sample))
                 }
                 Text(sample.filename)
                     .font(.caption.monospaced())
@@ -72,12 +90,24 @@ struct ContentView: View {
 }
 
 private struct NotificationSampleDetail: View {
+    @EnvironmentObject private var notificationCounts: NotificationCountStore
     let sample: NotificationSample
     @State private var payloadText = "Loading payload…"
     @State private var loadError: String?
 
     var body: some View {
         List {
+            Section("Received") {
+                HStack {
+                    Text("Count")
+                    Spacer()
+                    CountBadge(count: notificationCounts.count(for: sample))
+                }
+                Button("Clear \(sample.title) count", systemImage: "xmark.circle", role: .destructive) {
+                    notificationCounts.clearCount(for: sample)
+                }
+                .disabled(notificationCounts.count(for: sample) == 0)
+            }
             Section("What this demonstrates") {
                 Text(sample.explanation)
                 Label(sample.simulatorStatus.detail, systemImage: sample.simulatorStatus == .simulator ? "checkmark.circle" : "info.circle")
@@ -119,4 +149,18 @@ private struct NotificationSampleDetail: View {
 #Preview {
     ContentView()
         .environmentObject(NotificationHandler.shared)
+        .environmentObject(NotificationCountStore.shared)
+}
+
+private struct CountBadge: View {
+    let count: Int
+
+    var body: some View {
+        Text(count, format: .number)
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.quaternary, in: Capsule())
+            .accessibilityLabel("\(count) notifications received")
+    }
 }

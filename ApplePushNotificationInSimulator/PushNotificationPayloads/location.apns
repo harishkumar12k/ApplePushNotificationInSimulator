@@ -1,5 +1,6 @@
 {
   "Simulator Target Bundle": "com.personal.ApplePushNotificationInSimulator",
+  "sampleType": "location",
   "aps": {
     "alert": {
       "title": "You arrived",
